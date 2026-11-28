@@ -23,7 +23,15 @@ function request(data: object) {
 
 test("counts English words and segments Japanese text", () => {
   assert.equal(wordCount("Hello, I can help.", "en"), 4);
-  assert.ok(wordCount("研修を担当しました。", "ja") > 1);
+  assert.ok((wordCount("研修を担当しました。", "ja") ?? 0) > 1);
+});
+
+test("word count can be omitted on browsers without Intl.Segmenter", (t) => {
+  const descriptor = Object.getOwnPropertyDescriptor(Intl, "Segmenter");
+  assert.ok(descriptor);
+  t.after(() => Object.defineProperty(Intl, "Segmenter", descriptor));
+  Reflect.deleteProperty(Intl, "Segmenter");
+  assert.equal(wordCount("研修を担当しました。", "ja"), null);
 });
 
 test("drafting uses only approved sources and rejects failed checks", async (t) => {

@@ -42,7 +42,8 @@ export async function POST(request: Request) {
 
   try {
     const draft = await ask(draftingInstructions(sources.language), JSON.stringify(sources), 1600);
-    if (!draft || wordCount(draft, sources.language) > maxDraftWords) {
+    const words = wordCount(draft, sources.language);
+    if (!draft || words === null || words > maxDraftWords) {
       return fail("Claude did not return a complete draft under 300 words. Try again.", 422);
     }
     const review = await ask(reviewInstructions(sources.language), JSON.stringify({ sources, draft }), 16);

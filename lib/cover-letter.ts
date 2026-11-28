@@ -10,11 +10,9 @@ export type LetterRequest = {
 };
 
 export const maxDraftWords = 299;
-const englishWords = new Intl.Segmenter("en", { granularity: "word" });
-const japaneseWords = new Intl.Segmenter("ja", { granularity: "word" });
-
 export function wordCount(text: string, language: Language) {
-  const segmenter = language === "ja" ? japaneseWords : englishWords;
+  if (typeof Intl.Segmenter !== "function") return null;
+  const segmenter = new Intl.Segmenter(language, { granularity: "word" });
   let count = 0;
   for (const part of segmenter.segment(text)) {
     if (part.isWordLike) count += 1;
