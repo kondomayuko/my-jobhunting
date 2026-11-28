@@ -117,9 +117,11 @@ export function CoverLetter({ letter, cv, onEditCv, onChange }: {
             ref={draftField}
             disabled={busy}
           />
-          <p className={wordTotal > maxDraftWords ? "error" : "muted"}>
-            {wordTotal} {wordTotal === 1 ? "word" : "words"}{wordTotal > maxDraftWords && " · Shorten to under 300 words"}
-          </p>
+          {wordTotal !== null && (
+            <p className={wordTotal > maxDraftWords ? "error" : "muted"}>
+              {wordTotal} {wordTotal === 1 ? "word" : "words"}{wordTotal > maxDraftWords && " · Shorten to under 300 words"}
+            </p>
+          )}
         </div>
       )}
     </div>

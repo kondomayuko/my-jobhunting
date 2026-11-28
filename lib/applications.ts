@@ -57,7 +57,7 @@ export function newApplication(company: string, role: string, url: string): Appl
 }
 
 export function nextActions(applications: Application[]) {
-  return applications.filter(({ nextAction }) => nextAction.trim()).toSorted((first, second) => {
+  return applications.filter(({ nextAction }) => nextAction.trim()).sort((first, second) => {
     return (first.due || "9999-12-31").localeCompare(second.due || "9999-12-31");
   });
 }
