@@ -102,11 +102,11 @@ export function CoverLetter({ letter, cv, onEditCv, onChange }: {
       </form>
       {busy && <p className="muted letter-generation" role="status">Writing and checking your draft…</p>}
       {error && <p className="error" role="alert">{error}</p>}
-      {letter.draft && (
+      {(letter.draftLanguage || letter.draft) && (
         <div className="letter-output">
           <div className="letter-draft-header">
             <h3>Cover letter draft</h3>
-            <button type="button" className="button button-outline" onClick={copy}><Copy size={16} /> {copied ? "Copied" : "Copy draft"}</button>
+            <button type="button" className="button button-outline" onClick={copy} disabled={!letter.draft}><Copy size={16} /> {copied ? "Copied" : "Copy draft"}</button>
           </div>
           <textarea
             aria-label="Cover letter draft"
