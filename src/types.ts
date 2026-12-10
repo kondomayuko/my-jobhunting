@@ -90,6 +90,9 @@ export interface UserProfile {
   values: string
   skills: string[]
   highlights: string
+  cvFileName?: string
+  cvUploadedAt?: string
+  cvText?: string
 }
 
 export interface AiSettings {

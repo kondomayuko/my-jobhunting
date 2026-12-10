@@ -202,6 +202,9 @@ export function buildAiDiscoveryPrompt(
     profile.skills.length > 0 ? `スキル: ${profile.skills.join(', ')}` : '',
     profile.highlights ? `主な実績:\n${profile.highlights}` : '',
     profile.values ? `大事にしたい軸・働き方:\n${profile.values}` : '',
+    profile.cvText?.trim()
+      ? `添付CV（${profile.cvFileName || 'CV'}）:\n${profile.cvText.trim().slice(0, 5000)}`
+      : '',
     directionNote.trim() ? `\n## 今回とくに探したい方向性\n${directionNote.trim()}` : '',
     '',
     '## 出力してほしい形式',

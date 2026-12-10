@@ -44,7 +44,8 @@ export function computeJourneyStats(data: AppData): JourneyStats {
   )
   const savedDraftsCount = data.jobs.reduce((sum, j) => sum + j.drafts.length, 0)
   const profileFilled =
-    data.profile.summary.trim().length > 20 && data.profile.values.trim().length > 10
+    (data.profile.summary.trim().length > 20 || (data.profile.cvText?.trim().length ?? 0) > 50) &&
+    data.profile.values.trim().length > 10
 
   const logXp = data.cheerLogs.reduce((sum, log) => sum + log.xp, 0)
   const baseXp =

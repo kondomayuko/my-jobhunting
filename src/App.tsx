@@ -464,7 +464,13 @@ export function App() {
         )}
 
         {activeTab === 'profile' && (
-          <ProfileView profile={data.profile} onChange={handleUpdateProfile} />
+          <ProfileView
+            profile={data.profile}
+            aiSettings={aiSettings}
+            onChange={handleUpdateProfile}
+            onOpenSettings={() => setShowSettings(true)}
+            onAwardXp={awardCheer}
+          />
         )}
       </main>
 
