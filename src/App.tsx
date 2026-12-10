@@ -332,12 +332,9 @@ export function App() {
               <Sprout className="w-5 h-5" />
             </div>
             <div className="text-left">
-              <h1 className="text-sm sm:text-base font-bold leading-tight tracking-tight text-[#2D2A26]">
+              <h1 className="text-lg sm:text-xl font-bold leading-none tracking-tight text-[#2D2A26]">
                 コツコツ就活
               </h1>
-              <p className="text-[10px] text-[#7A7267] hidden sm:block">
-                毎日のちいさな一歩を積み重ねる就活ダッシュボード
-              </p>
             </div>
           </button>
 
