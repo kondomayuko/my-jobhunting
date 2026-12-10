@@ -108,7 +108,7 @@ export function HomeView({
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <h2 className="text-xl sm:text-2xl font-bold text-[#2D2A26] tracking-tight">
-              {data.profile.name ? `${data.profile.name}さんの就活コンパス` : '今日も自分のペースで一歩ずつ'}
+              {data.profile.name ? `${data.profile.name}さんのコツコツ就活` : '今日も自分のペースで一歩ずつ'}
             </h2>
             <p className="text-sm text-[#615A52] leading-relaxed">{journey.cheerMessage}</p>
           </div>

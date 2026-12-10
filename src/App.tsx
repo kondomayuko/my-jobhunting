@@ -332,7 +332,7 @@ export function App() {
             </div>
             <div className="text-left">
               <h1 className="text-sm sm:text-base font-bold leading-tight tracking-tight text-[#2D2A26]">
-                就活コンパス
+                コツコツ就活
               </h1>
               <p className="text-[10px] text-[#7A7267] hidden sm:block">
                 楽しく楽に進める・じぶん専用の就活ダッシュボード
