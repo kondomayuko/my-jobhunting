@@ -72,6 +72,13 @@ export function App() {
     triggerToast(`${text} (+${xp} pt)`)
   }
 
+  const handleDeleteCheer = (cheerId: string) => {
+    setData((prev) => ({
+      ...prev,
+      cheerLogs: prev.cheerLogs.filter((log) => log.id !== cheerId),
+    }))
+  }
+
   const handleAddJob = (job: JobApplication) => {
     setData((prev) => ({
       ...prev,
@@ -415,6 +422,7 @@ export function App() {
             onCompleteAction={handleCompleteAction}
             onOpenAiForJob={openAiForJob}
             onAddQuickCheer={(text) => awardCheer(text, 15)}
+            onDeleteCheer={handleDeleteCheer}
             onStartFresh={handleStartFresh}
             onOpenAddJob={() => setShowAddJob(true)}
           />

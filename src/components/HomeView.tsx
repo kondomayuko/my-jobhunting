@@ -7,6 +7,7 @@ import {
   Plus,
   Sparkles,
   Star,
+  Trash2,
   TrendingUp,
   Wand2,
 } from 'lucide-react'
@@ -19,6 +20,7 @@ interface HomeViewProps {
   onCompleteAction: (jobId: string, actionId: string) => void
   onOpenAiForJob: (jobId: string) => void
   onAddQuickCheer: (text: string) => void
+  onDeleteCheer: (cheerId: string) => void
   onStartFresh: () => void
   onOpenAddJob: () => void
 }
@@ -41,6 +43,7 @@ export function HomeView({
   onCompleteAction,
   onOpenAiForJob,
   onAddQuickCheer,
+  onDeleteCheer,
   onStartFresh,
   onOpenAddJob,
 }: HomeViewProps) {
@@ -343,10 +346,10 @@ export function HomeView({
 
             {data.cheerLogs.length > 0 ? (
               <ul className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
-                {data.cheerLogs.slice(0, 12).map((log) => (
+                {data.cheerLogs.map((log) => (
                   <li
                     key={log.id}
-                    className="flex items-start gap-2.5 rounded-2xl bg-[#FAF8F5] border border-[#EFE9E0] px-3.5 py-2.5"
+                    className="group flex items-start gap-2.5 rounded-2xl bg-[#FAF8F5] border border-[#EFE9E0] px-3.5 py-2.5"
                   >
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                     <div className="min-w-0 flex-1">
@@ -356,6 +359,15 @@ export function HomeView({
                         <span className="font-semibold text-emerald-700">+{log.xp} pt</span>
                       </div>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => onDeleteCheer(log.id)}
+                      className="shrink-0 rounded-lg p-1 text-[#A8A095] opacity-70 sm:opacity-0 sm:group-hover:opacity-100 hover:bg-rose-50 hover:text-rose-600 focus:opacity-100 transition cursor-pointer"
+                      aria-label="このログを削除"
+                      title="このログを削除"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </li>
                 ))}
               </ul>
