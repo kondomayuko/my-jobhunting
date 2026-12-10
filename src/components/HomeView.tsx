@@ -104,17 +104,17 @@ export function HomeView({
       <section className="rounded-3xl bg-gradient-to-br from-[#FFFDF9] via-[#FDF6EC] to-[#F3F8F4] border border-[#EAE2D6] p-6 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-100/80 px-3 py-1 text-xs font-semibold text-emerald-800">
-              <TrendingUp className="w-3.5 h-3.5" />
-              Lv.{journey.level} {journey.levelTitle}
-            </div>
             <h2 className="text-xl sm:text-2xl font-bold text-[#2D2A26] tracking-tight">
               {data.profile.name ? `${data.profile.name}さんの就活コンパス` : '今日も自分のペースで一歩ずつ'}
             </h2>
             <p className="text-sm text-[#615A52] leading-relaxed">{journey.cheerMessage}</p>
           </div>
 
-          <div className="w-full lg:w-72 rounded-2xl bg-white/80 border border-[#EAE2D6] p-4 space-y-2">
+          <div className="w-full lg:w-80 rounded-2xl bg-white/80 border border-[#EAE2D6] p-4 space-y-2.5">
+            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-100/80 px-3 py-1 text-xs font-semibold text-emerald-800">
+              <TrendingUp className="w-3.5 h-3.5" />
+              Lv.{journey.level} {journey.levelTitle}
+            </div>
             <div className="flex items-center justify-between text-xs font-medium text-[#615A52]">
               <span>これまでの行動ポイント</span>
               <span className="font-bold text-emerald-700">{journey.totalXp} pt</span>
