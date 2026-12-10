@@ -336,7 +336,7 @@ export function App() {
                 コツコツ就活
               </h1>
               <p className="text-[10px] text-[#7A7267] hidden sm:block">
-                楽しく楽に進める・じぶん専用の就活ダッシュボード
+                毎日のちいさな一歩を積み重ねる就活ダッシュボード
               </p>
             </div>
           </button>

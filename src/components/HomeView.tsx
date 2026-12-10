@@ -104,38 +104,37 @@ export function HomeView({
       )}
 
       {/* Hero: Journey & Encouragement */}
-      <section className="rounded-3xl bg-gradient-to-br from-[#FFFDF9] via-[#FDF6EC] to-[#F3F8F4] border border-[#EAE2D6] p-6 shadow-sm">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <h2 className="text-xl sm:text-2xl font-bold text-[#2D2A26] tracking-tight">
+      <section className="rounded-3xl bg-gradient-to-br from-[#FFFDF9] via-[#FDF6EC] to-[#F3F8F4] border border-[#EAE2D6] p-5 sm:p-6 shadow-sm">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="space-y-2.5 max-w-2xl">
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#2D2A26] tracking-tight leading-snug">
               {data.profile.name ? `${data.profile.name}さんのコツコツ就活` : '今日も自分のペースで一歩ずつ'}
             </h2>
-            <p className="text-sm text-[#615A52] leading-relaxed">{journey.cheerMessage}</p>
+            <p className="text-sm sm:text-[15px] text-[#615A52] leading-relaxed">{journey.cheerMessage}</p>
           </div>
 
-          <div className="w-full lg:w-80 rounded-2xl bg-white/80 border border-[#EAE2D6] p-4 space-y-2.5">
-            <div className="inline-flex items-center gap-2 rounded-full bg-emerald-100/80 px-3 py-1 text-xs font-semibold text-emerald-800">
-              <TrendingUp className="w-3.5 h-3.5" />
-              Lv.{journey.level} {journey.levelTitle}
+          <div className="w-full lg:w-80 shrink-0 rounded-2xl bg-white/85 border border-[#EAE2D6] px-4 py-3.5 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100/80 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                <TrendingUp className="w-3.5 h-3.5" />
+                Lv.{journey.level} {journey.levelTitle}
+              </div>
+              <span className="text-xs font-bold text-emerald-700">{journey.totalXp} pt</span>
             </div>
-            <div className="flex items-center justify-between text-xs font-medium text-[#615A52]">
-              <span>これまでの行動ポイント</span>
-              <span className="font-bold text-emerald-700">{journey.totalXp} pt</span>
-            </div>
-            <div className="h-2.5 w-full rounded-full bg-[#EFE9E0] overflow-hidden">
+            <div className="h-2 w-full rounded-full bg-[#EFE9E0] overflow-hidden">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-500"
                 style={{ width: `${Math.max(8, journey.progressPercent)}%` }}
               />
             </div>
-            <p className="text-[11px] text-[#857D73]">
-              次のレベルまであと {journey.nextLevelXp - journey.currentLevelXp} pt（合否だけでなく行動すべてが経験値になります）
+            <p className="text-[11px] text-[#857D73] leading-snug">
+              これまでの行動ポイント・次のレベルまであと {journey.nextLevelXp - journey.currentLevelXp} pt
             </p>
           </div>
         </div>
 
         {/* Summary Metrics */}
-        <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div className="rounded-2xl bg-white/90 border border-[#EAE2D6] p-4">
             <p className="text-xs text-[#7A7267]">検討・選考中</p>
             <p className="mt-1 text-2xl font-bold text-[#2D2A26]">{counts.total}</p>
