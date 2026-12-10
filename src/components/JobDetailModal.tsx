@@ -11,15 +11,18 @@ import {
   Wand2,
   X,
 } from 'lucide-react'
+import { computeWeightedFit } from '../lib/evaluation'
 import {
   STATUS_META,
   STATUS_ORDER,
+  type EvaluationCriterion,
   type JobApplication,
   type JobStatus,
 } from '../types'
 
 interface JobDetailModalProps {
   job: JobApplication
+  evaluationCriteria: EvaluationCriterion[]
   onClose: () => void
   onSave: (updated: JobApplication) => void
   onDelete: (jobId: string) => void
@@ -27,10 +30,11 @@ interface JobDetailModalProps {
   onAwardXp: (text: string, xp: number) => void
 }
 
-type DetailTab = 'overview' | 'actions' | 'interviews' | 'drafts'
+type DetailTab = 'overview' | 'evaluation' | 'actions' | 'interviews' | 'drafts'
 
 export function JobDetailModal({
   job,
+  evaluationCriteria,
   onClose,
   onSave,
   onDelete,
@@ -120,6 +124,33 @@ export function JobDetailModal({
     setIvGood('')
     setIvNext('')
     setIvMemo('')
+  }
+
+  const fit = computeWeightedFit(evaluationCriteria, draft.evaluations)
+
+  const handleSetEvalScore = (critId: string, score: number) => {
+    const prevMap = draft.evaluations ?? {}
+    const current = prevMap[critId] ?? {}
+    const nextScore = current.score === score ? undefined : score
+    updateAndPersist({
+      ...draft,
+      evaluations: {
+        ...prevMap,
+        [critId]: { ...current, score: nextScore },
+      },
+    })
+  }
+
+  const handleSetEvalNote = (critId: string, note: string) => {
+    const prevMap = draft.evaluations ?? {}
+    const current = prevMap[critId] ?? {}
+    updateAndPersist({
+      ...draft,
+      evaluations: {
+        ...prevMap,
+        [critId]: { ...current, note },
+      },
+    })
   }
 
   return (
@@ -226,10 +257,17 @@ export function JobDetailModal({
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-1 border-b border-[#EAE2D6] bg-white px-6 pt-2">
+        <div className="flex gap-1 border-b border-[#EAE2D6] bg-white px-6 pt-2 overflow-x-auto">
           {(
             [
               { id: 'overview', label: '基本情報・メモ' },
+              {
+                id: 'evaluation',
+                label:
+                  fit.percent !== null
+                    ? `評価・感じたこと (${fit.percent}%)`
+                    : '評価・感じたこと',
+              },
               { id: 'actions', label: `タスク (${draft.actions.filter((a) => !a.done).length})` },
               { id: 'interviews', label: `面接の振り返り (${draft.interviews.length})` },
               { id: 'drafts', label: `AI下書き (${draft.drafts.length})` },
@@ -239,7 +277,7 @@ export function JobDetailModal({
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`border-b-2 px-3 py-2 text-xs font-semibold transition cursor-pointer ${
+              className={`border-b-2 px-3 py-2 text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
                 tab === t.id
                   ? 'border-emerald-600 text-emerald-800'
                   : 'border-transparent text-[#7A7267] hover:text-[#2D2A26]'
@@ -392,6 +430,92 @@ export function JobDetailModal({
                 />
               </div>
             </>
+          )}
+
+          {tab === 'evaluation' && (
+            <div className="space-y-4">
+              <div className="rounded-2xl border border-emerald-200 bg-gradient-to-r from-emerald-50/80 to-teal-50/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <p className="text-xs font-bold text-emerald-950">
+                    自分の評価軸に対する重み付きマッチ度
+                  </p>
+                  <p className="text-[11px] text-emerald-800 mt-0.5">
+                    重要度が高い項目ほど大きく反映されます（{fit.ratedCount}/{fit.totalCount} 項目入力済み）
+                  </p>
+                </div>
+                <div className="text-right">
+                  {fit.percent !== null ? (
+                    <div className="flex items-baseline gap-1.5 justify-end">
+                      <span className="text-2xl font-bold text-emerald-700">
+                        {fit.percent}%
+                      </span>
+                      <span className="text-xs text-emerald-800">
+                        ({fit.avgScore} / 5.0)
+                      </span>
+                    </div>
+                  ) : (
+                    <span className="text-xs font-medium text-emerald-800">
+                      まだ未評価です
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-2.5">
+                {evaluationCriteria.map((crit) => {
+                  const entry = draft.evaluations?.[crit.id]
+                  const score = entry?.score
+                  return (
+                    <div
+                      key={crit.id}
+                      className="rounded-2xl border border-[#EAE2D6] bg-white p-3.5 space-y-2"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="text-xs sm:text-sm font-bold text-[#2D2A26]">
+                            {crit.label}
+                          </span>
+                          <span className="rounded-full bg-[#F5F0E8] px-2 py-0.5 text-[10px] font-semibold text-[#615A52]">
+                            重要度 {crit.weight}/5
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          {[1, 2, 3, 4, 5].map((n) => (
+                            <button
+                              key={n}
+                              type="button"
+                              onClick={() => handleSetEvalScore(crit.id, n)}
+                              className={`w-7 h-7 rounded-lg text-xs font-bold transition cursor-pointer ${
+                                score !== undefined && n <= score
+                                  ? 'bg-amber-400 text-white'
+                                  : 'bg-[#F3EDE5] text-[#8E867B] hover:bg-[#E5DCCF]'
+                              }`}
+                              title={
+                                score === n
+                                  ? 'もう一度押すと未評価に戻す'
+                                  : `${n}点をつける`
+                              }
+                            >
+                              {n}
+                            </button>
+                          ))}
+                          <span className="ml-1.5 w-9 text-right text-xs font-semibold text-[#615A52]">
+                            {score ? `${score}/5` : '—'}
+                          </span>
+                        </div>
+                      </div>
+                      <input
+                        type="text"
+                        value={entry?.note ?? ''}
+                        onChange={(e) => handleSetEvalNote(crit.id, e.target.value)}
+                        placeholder="感じたこと・確認したいことを一言メモ（任意）"
+                        className="w-full rounded-xl border border-[#EFE9E0] bg-[#FAF8F5] px-3 py-1.5 text-xs focus:border-emerald-500 focus:bg-white focus:outline-none"
+                      />
+                    </div>
+                  )
+                })}
+              </div>
+            </div>
           )}
 
           {tab === 'actions' && (

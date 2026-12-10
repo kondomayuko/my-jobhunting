@@ -1,5 +1,10 @@
 import { createEmptyData, createSampleData } from '../data/sampleData'
-import type { AiProvider, AiSettings, AppData } from '../types'
+import {
+  DEFAULT_EVALUATION_CRITERIA,
+  type AiProvider,
+  type AiSettings,
+  type AppData,
+} from '../types'
 
 const DATA_STORAGE_KEY = 'shukatsu-compass:data:v1'
 const AI_SETTINGS_KEY = 'shukatsu-compass:ai-settings:v1'
@@ -41,6 +46,11 @@ export function loadAppData(): AppData {
         ...empty.profile,
         ...(parsed.profile ?? {}),
         skills: Array.isArray(parsed.profile?.skills) ? parsed.profile.skills : [],
+        evaluationCriteria:
+          Array.isArray(parsed.profile?.evaluationCriteria) &&
+          parsed.profile.evaluationCriteria.length > 0
+            ? parsed.profile.evaluationCriteria
+            : DEFAULT_EVALUATION_CRITERIA.map((c) => ({ ...c })),
       },
       cheerLogs: Array.isArray(parsed.cheerLogs) ? parsed.cheerLogs : [],
     }
@@ -125,6 +135,11 @@ export function parseImportedData(jsonText: string): AppData | null {
         ...empty.profile,
         ...(parsed.profile ?? {}),
         skills: Array.isArray(parsed.profile?.skills) ? parsed.profile.skills : [],
+        evaluationCriteria:
+          Array.isArray(parsed.profile?.evaluationCriteria) &&
+          parsed.profile.evaluationCriteria.length > 0
+            ? parsed.profile.evaluationCriteria
+            : DEFAULT_EVALUATION_CRITERIA.map((c) => ({ ...c })),
       },
       cheerLogs: Array.isArray(parsed.cheerLogs) ? parsed.cheerLogs : [],
     }

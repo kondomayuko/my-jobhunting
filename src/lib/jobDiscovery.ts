@@ -1,3 +1,4 @@
+import { formatCriteriaForCopy } from './evaluation'
 import type { JobLead, UserProfile } from '../types'
 
 interface RemotiveJob {
@@ -202,6 +203,9 @@ export function buildAiDiscoveryPrompt(
     profile.skills.length > 0 ? `スキル: ${profile.skills.join(', ')}` : '',
     profile.highlights ? `主な実績:\n${profile.highlights}` : '',
     profile.values ? `大事にしたい軸・働き方:\n${profile.values}` : '',
+    profile.evaluationCriteria?.length
+      ? formatCriteriaForCopy(profile.evaluationCriteria)
+      : '',
     profile.cvText?.trim()
       ? `添付CV（${profile.cvFileName || 'CV'}）:\n${profile.cvText.trim().slice(0, 5000)}`
       : '',

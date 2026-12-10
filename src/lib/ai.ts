@@ -1,3 +1,4 @@
+import { formatCriteriaForCopy } from './evaluation'
 import type {
   AiSettings,
   AiTemplateId,
@@ -88,6 +89,9 @@ export function buildPrompt(params: {
     profile.skills.length > 0 ? `スキル: ${profile.skills.join(', ')}` : '',
     profile.highlights ? `主な実績・エピソード:\n${profile.highlights}` : '',
     profile.values ? `大事にしたい就活の軸:\n${profile.values}` : '',
+    profile.evaluationCriteria?.length
+      ? formatCriteriaForCopy(profile.evaluationCriteria)
+      : '',
     profile.cvText?.trim()
       ? `添付CV（${profile.cvFileName || 'CV'}）:\n${profile.cvText.trim().slice(0, 6000)}`
       : '',

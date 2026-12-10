@@ -442,6 +442,7 @@ export function App() {
         {activeTab === 'jobs' && (
           <JobsView
             jobs={data.jobs}
+            evaluationCriteria={data.profile.evaluationCriteria}
             onSelectJob={(job) => setSelectedJobId(job.id)}
             onChangeStatus={handleChangeJobStatus}
             onOpenAddJob={() => setShowAddJob(true)}
@@ -483,6 +484,7 @@ export function App() {
       {selectedJob && (
         <JobDetailModal
           job={selectedJob}
+          evaluationCriteria={data.profile.evaluationCriteria}
           onClose={() => setSelectedJobId(null)}
           onSave={handleUpdateJob}
           onDelete={handleDeleteJob}

@@ -1,10 +1,14 @@
 import { useRef, useState } from 'react'
 import {
+  Check,
   CheckCircle2,
+  ClipboardCopy,
   FileText,
   Loader2,
   Plus,
+  RotateCcw,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   Trash2,
   Upload,
@@ -16,7 +20,12 @@ import {
   extractCvTextFromFile,
   parseProfileAutofillJson,
 } from '../lib/cvParser'
-import type { AiSettings, UserProfile } from '../types'
+import { formatCriteriaForCopy } from '../lib/evaluation'
+import {
+  DEFAULT_EVALUATION_CRITERIA,
+  type AiSettings,
+  type UserProfile,
+} from '../types'
 
 interface ProfileViewProps {
   profile: UserProfile
@@ -34,6 +43,8 @@ export function ProfileView({
   onAwardXp,
 }: ProfileViewProps) {
   const [skillInput, setSkillInput] = useState('')
+  const [newCriterionLabel, setNewCriterionLabel] = useState('')
+  const [copiedCriteria, setCopiedCriteria] = useState(false)
   const [dragging, setDragging] = useState(false)
   const [extracting, setExtracting] = useState(false)
   const [autofilling, setAutofilling] = useState(false)
@@ -48,6 +59,49 @@ export function ProfileView({
     if (!clean || profile.skills.includes(clean)) return
     onChange({ ...profile, skills: [...profile.skills, clean] })
     setSkillInput('')
+  }
+
+  const handleCriterionWeight = (id: string, weight: number) => {
+    onChange({
+      ...profile,
+      evaluationCriteria: profile.evaluationCriteria.map((c) =>
+        c.id === id ? { ...c, weight } : c
+      ),
+    })
+  }
+
+  const handleAddCriterion = (e: React.FormEvent) => {
+    e.preventDefault()
+    const label = newCriterionLabel.trim()
+    if (!label) return
+    onChange({
+      ...profile,
+      evaluationCriteria: [
+        ...profile.evaluationCriteria,
+        { id: `crit-${Date.now()}`, label, weight: 4 },
+      ],
+    })
+    setNewCriterionLabel('')
+  }
+
+  const handleDeleteCriterion = (id: string) => {
+    onChange({
+      ...profile,
+      evaluationCriteria: profile.evaluationCriteria.filter((c) => c.id !== id),
+    })
+  }
+
+  const handleResetCriteria = () => {
+    onChange({
+      ...profile,
+      evaluationCriteria: DEFAULT_EVALUATION_CRITERIA.map((c) => ({ ...c })),
+    })
+  }
+
+  const handleCopyCriteria = async () => {
+    await navigator.clipboard.writeText(formatCriteriaForCopy(profile.evaluationCriteria))
+    setCopiedCriteria(true)
+    setTimeout(() => setCopiedCriteria(false), 2000)
   }
 
   const handleCvFile = async (file: File) => {
@@ -269,6 +323,110 @@ export function ProfileView({
             {cvError}
           </div>
         )}
+      </section>
+
+      {/* Evaluation Criteria Card */}
+      <section className="rounded-3xl bg-white border border-[#EAE2D6] p-6 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div className="flex items-center gap-2">
+              <SlidersHorizontal className="w-4 h-4 text-emerald-600" />
+              <h3 className="text-sm font-bold text-[#2D2A26]">
+                企業選びの評価軸（重要度）
+              </h3>
+            </div>
+            <p className="mt-1 text-xs text-[#7A7267]">
+              自分の優先順位に合わせて調整できます。各企業の詳細画面で「感じたこと」を点数＆メモで残し、比較できます。
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleCopyCriteria}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFD7CB] bg-[#FAF8F5] px-3 py-1.5 text-xs font-semibold text-[#2D2A26] hover:bg-[#EFE9E0] transition cursor-pointer"
+            >
+              {copiedCriteria ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  コピーしました
+                </>
+              ) : (
+                <>
+                  <ClipboardCopy className="w-3.5 h-3.5" />
+                  評価軸をコピー
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={handleResetCriteria}
+              className="inline-flex items-center gap-1 rounded-xl border border-[#DFD7CB] bg-white px-2.5 py-1.5 text-xs text-[#7A7267] hover:bg-[#F5F0E8] cursor-pointer"
+              title="初期の9項目に戻す"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          {profile.evaluationCriteria.map((crit) => (
+            <div
+              key={crit.id}
+              className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl border border-[#EFE9E0] bg-[#FCFBF9] px-4 py-2.5"
+            >
+              <span className="text-xs sm:text-sm font-medium text-[#2D2A26]">
+                {crit.label}
+              </span>
+              <div className="flex items-center justify-between sm:justify-end gap-2">
+                <div className="flex items-center gap-1">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => handleCriterionWeight(crit.id, n)}
+                      className={`w-7 h-7 rounded-lg text-xs font-bold transition cursor-pointer ${
+                        n <= crit.weight
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-[#EFE9E0] text-[#8E867B] hover:bg-[#E2D9CC]'
+                      }`}
+                      title={`重要度 ${n}/5`}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                  <span className="ml-1.5 w-8 text-right text-xs font-bold text-emerald-800">
+                    {crit.weight}/5
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleDeleteCriterion(crit.id)}
+                  className="p-1 text-[#B4ABA0] hover:text-rose-600 cursor-pointer"
+                  title="この評価軸を削除"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <form onSubmit={handleAddCriterion} className="flex gap-2 pt-1">
+          <input
+            type="text"
+            value={newCriterionLabel}
+            onChange={(e) => setNewCriterionLabel(e.target.value)}
+            placeholder="新しい評価軸を追加（例: 英語を使う環境、社会貢献性）"
+            className="flex-1 rounded-xl border border-[#DFD7CB] bg-[#FAF8F5] px-3 py-2 text-xs focus:border-emerald-500 focus:bg-white focus:outline-none"
+          />
+          <button
+            type="submit"
+            className="inline-flex items-center gap-1 rounded-xl bg-[#2D2A26] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#433F39] cursor-pointer"
+          >
+            <Plus className="w-3.5 h-3.5" />
+            軸を追加
+          </button>
+        </form>
       </section>
 
       {/* Manual Profile Fields */}

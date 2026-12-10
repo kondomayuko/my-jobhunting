@@ -62,6 +62,29 @@ export interface SavedDraft {
   createdAt: string
 }
 
+export interface EvaluationCriterion {
+  id: string
+  label: string
+  weight: number // 1-5
+}
+
+export interface JobEvaluationEntry {
+  score?: number // 1-5
+  note?: string
+}
+
+export const DEFAULT_EVALUATION_CRITERIA: EvaluationCriterion[] = [
+  { id: 'crit-fun', label: '仕事内容の面白さ', weight: 5 },
+  { id: 'crit-people', label: '一緒に働きたいと思える人', weight: 5 },
+  { id: 'crit-culture', label: '企業文化・価値観', weight: 5 },
+  { id: 'crit-family', label: '家庭との両立', weight: 5 },
+  { id: 'crit-salary', label: '給与・待遇', weight: 4 },
+  { id: 'crit-remote', label: 'リモート勤務の柔軟性', weight: 5 },
+  { id: 'crit-exp', label: '自分の経験との適合性', weight: 3 },
+  { id: 'crit-growth', label: '将来の成長・学習機会', weight: 5 },
+  { id: 'crit-sideproj', label: '個人プロジェクトを続けられる余裕', weight: 4 },
+]
+
 export interface JobApplication {
   id: string
   company: string
@@ -79,6 +102,7 @@ export interface JobApplication {
   actions: ActionItem[]
   interviews: InterviewNote[]
   drafts: SavedDraft[]
+  evaluations?: Record<string, JobEvaluationEntry>
   createdAt: string
   updatedAt: string
 }
@@ -90,6 +114,7 @@ export interface UserProfile {
   values: string
   skills: string[]
   highlights: string
+  evaluationCriteria: EvaluationCriterion[]
   cvFileName?: string
   cvUploadedAt?: string
   cvText?: string

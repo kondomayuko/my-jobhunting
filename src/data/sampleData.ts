@@ -1,4 +1,4 @@
-import type { AppData } from '../types'
+import { DEFAULT_EVALUATION_CRITERIA, type AppData } from '../types'
 
 function offsetDate(daysFromToday: number): string {
   const d = new Date()
@@ -28,6 +28,7 @@ export function createSampleData(): AppData {
       ],
       highlights:
         '・オンボーディング体験を再設計し、初回アクティブ率を18%改善\n・社内向けAI議事録＆顧客要望分類ツールをプロトタイプ作成し、CSチームの調査時間を週5時間削減',
+      evaluationCriteria: DEFAULT_EVALUATION_CRITERIA.map((c) => ({ ...c })),
     },
     jobs: [
       {
@@ -80,6 +81,14 @@ export function createSampleData(): AppData {
           },
         ],
         drafts: [],
+        evaluations: {
+          'crit-fun': { score: 5, note: 'AIワークフロー企画がドンピシャで面白そう' },
+          'crit-people': { score: 5, note: '一次面接のPMがとても穏やかで話しやすかった' },
+          'crit-culture': { score: 4, note: 'ユーザー目線の開発文化に共感' },
+          'crit-family': { score: 5, note: 'フルリモート＆フレックスで両立しやすそう' },
+          'crit-remote': { score: 5, note: '原則フルリモート（月1任意出社）' },
+          'crit-growth': { score: 4, note: 'AIプロダクトの立ち上げ経験が積める' },
+        },
         createdAt: now,
         updatedAt: now,
       },
@@ -244,6 +253,7 @@ export function createEmptyData(): AppData {
       values: '',
       skills: [],
       highlights: '',
+      evaluationCriteria: DEFAULT_EVALUATION_CRITERIA.map((c) => ({ ...c })),
     },
     jobs: [],
     leads: [],
