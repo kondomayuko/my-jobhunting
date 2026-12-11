@@ -333,7 +333,7 @@ export function App() {
             </div>
             <div className="text-left">
               <h1 className="text-lg sm:text-xl font-bold leading-none tracking-tight text-[#2D2A26]">
-                コツコツ就活
+                My就活
               </h1>
             </div>
           </button>

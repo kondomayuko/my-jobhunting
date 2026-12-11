@@ -58,7 +58,7 @@ export function SettingsModal({
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = `kotsukotsu-shukatsu-backup-${new Date().toISOString().slice(0, 10)}.json`
+    a.download = `My就活-backup-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
     URL.revokeObjectURL(url)
   }
