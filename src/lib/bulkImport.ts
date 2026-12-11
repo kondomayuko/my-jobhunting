@@ -639,8 +639,8 @@ export function reviewCandidatesWithDedupe(
   })
 }
 
-export const BULK_IMPORT_PROMPT_HELPER = `私の経歴と興味に合う求人候補をリストアップしてください。
-出力は以下のMarkdown表形式でお願いします（コピペでそのまま就活管理アプリに取り込みます）。
+export const BULK_IMPORT_PROMPT_HELPER = `すでに調べた求人候補があればそのリストを使い、なければ私の経歴と興味に合う求人候補を調べてください。
+求人リストを就活管理アプリに取り込めるよう、以下のMarkdown表形式で出力してください。
 
 | 企業名 | 職種 | URL | 勤務形態 | 年収目安 | おすすめ理由 |
 | --- | --- | --- | --- | --- | --- |`
@@ -650,4 +650,4 @@ export const SAMPLE_PASTE_TEXT = `| 企業名 | 職種 | URL | 勤務形態 | �
 | 株式会社ひだまりテック | プロダクトマネージャー（AIワークフロー） | https://example.com/jobs/hidamari-pm | フルリモート | すでに登録済みの重複テスト用 |
 | 株式会社そよ風AI | プロダクト企画・リサーチャー | https://example.com/jobs/soyokaze-pm | フルリモート | 生成AI×業務改善の自社SaaSで軸と一致 |
 | Harbor Creative Tech | Senior UX Researcher | https://example.com/jobs/harbor-uxr | リモート可 | 英語と定性リサーチの両方を活かせる |
-| 株式会社そよ風AI | プロダクト企画・リサーチャー | https://example.com/jobs/soyokaze-pm?utm_source=gpt | フルリモート | リスト内重複テスト用（utm違いでも自動除外） |`
+| 株式会社そよ風AI | プロダクト企画・リサーチャー | https://example.com/jobs/soyokaze-pm?utm_source=sample | フルリモート | リスト内重複テスト用（utm違いでも自動除外） |`

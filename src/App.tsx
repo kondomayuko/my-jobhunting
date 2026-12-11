@@ -282,11 +282,11 @@ export function App() {
       location: item.location,
       salaryRange: item.salaryRange,
       url: item.url,
-      source: 'GPT/Claude一括取込',
+      source: 'AIリスト一括取り込み',
       tags: item.tags,
       description: item.description,
       matchScore: 85,
-      matchReasons: ['GPT/Claudeの求人リストから一括取り込み'],
+      matchReasons: ['AIで調べた求人リストから一括取り込み'],
       decision: 'pending',
       discoveredAt: now,
     }))

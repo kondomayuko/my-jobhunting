@@ -83,10 +83,10 @@ export function BulkImportModal({
             </div>
             <div>
               <h2 className="text-base font-bold text-[#2D2A26]">
-                GPT / Claudeの求人リストをまとめて取り込む（重複自動除外）
+                AIで調べたリストを一括取り込み
               </h2>
               <p className="text-xs text-[#7A7267]">
-                カード画面のコピペ・Markdown表・箇条書き・JSON・CSV/TSVをそのまま貼り付けできます
+                使ったAIを問わず、カード画面のコピー・Markdown表・箇条書き・JSON・CSV/TSVをそのまま貼り付けできます。
               </p>
             </div>
           </div>
@@ -105,7 +105,7 @@ export function BulkImportModal({
           <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <label className="text-xs font-bold text-[#2D2A26]">
-                1. ChatGPT / Claude の出力結果をここに貼り付け
+                1. AIで調べた求人リストを貼り付け
               </label>
               <div className="flex items-center gap-2">
                 <button
@@ -131,7 +131,7 @@ export function BulkImportModal({
                   ) : (
                     <>
                       <ClipboardCopy className="w-3 h-3" />
-                      出力形式プロンプトをコピー
+                      AIにリストの整形を頼むプロンプトをコピー
                     </>
                   )}
                 </button>
@@ -145,7 +145,7 @@ export function BulkImportModal({
                 setRawText(e.target.value)
                 setOverrides({})
               }}
-              placeholder={`例:\n| 企業名 | 職種 | URL | メモ |\n| 株式会社〇〇 | プロダクト企画 | https://... | フルリモート |\n\nまたは箇条書き:\n- 株式会社〇〇 / プロダクト企画 https://...`}
+              placeholder={`求人リストの例（Markdown表）:\n| 企業名 | 職種 | URL | メモ |\n| 株式会社〇〇 | プロダクト企画 | https://... | フルリモート |\n\nまたは箇条書き:\n- 株式会社〇〇 / プロダクト企画 https://...`}
               className="w-full rounded-2xl border border-[#DFD7CB] bg-white p-3.5 text-xs font-mono leading-relaxed focus:border-emerald-500 focus:outline-none"
             />
           </div>
