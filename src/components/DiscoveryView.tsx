@@ -338,7 +338,7 @@ export function DiscoveryView({
           <div className="rounded-2xl border border-indigo-200 bg-indigo-50/40 p-4 space-y-2.5">
             <div className="flex items-center justify-between">
               <p className="text-xs font-bold text-indigo-950">
-                収集プロンプトをコピーして、自分のAIの回答（JSON）をここに貼ると選別ボックスに取り込めます
+                収集プロンプトをコピーして、自分のAIに聞いた回答（JSON）をここに貼ると選別ボックスに取り込めます
               </p>
               <button
                 type="button"
