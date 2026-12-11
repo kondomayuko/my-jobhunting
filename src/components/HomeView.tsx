@@ -25,6 +25,8 @@ interface HomeViewProps {
   onOpenAddJob: () => void
 }
 
+const cheerInputTextClass = 'whitespace-pre-wrap wrap-anywhere border px-3 py-2 text-xs'
+
 function formatDueBadge(dateStr?: string): { text: string; className: string } | null {
   if (!dateStr) return null
   const today = new Date().toISOString().slice(0, 10)
@@ -327,14 +329,25 @@ export function HomeView({
             <p className="text-xs text-[#7A7267] mb-4">
               「求人票を1件読んだ」「少し休んだ」でもOK。自分を労う一言を残せます。
             </p>
-            <form onSubmit={handleCheerSubmit} className="flex gap-2 mb-4">
-              <input
-                type="text"
-                value={cheerInput}
-                onChange={(e) => setCheerInput(e.target.value)}
-                placeholder="例: 気になる企業の記事を1本読んだ"
-                className="flex-1 rounded-xl border border-[#DFD7CB] bg-[#FAF8F5] px-3 py-2 text-xs focus:border-emerald-500 focus:bg-white focus:outline-none"
-              />
+            <form onSubmit={handleCheerSubmit} className="flex items-start gap-2 mb-4">
+              <div className="relative min-w-0 flex-1">
+                <div aria-hidden="true" className={`invisible ${cheerInputTextClass}`}>
+                  {cheerInput}{'\u200b'}
+                </div>
+                <textarea
+                  rows={1}
+                  aria-label="今日のできたことログ"
+                  value={cheerInput}
+                  onChange={(e) => setCheerInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing || e.keyCode === 229) return
+                    e.preventDefault()
+                    e.currentTarget.form?.requestSubmit()
+                  }}
+                  placeholder="例: 気になる企業の記事を1本読んだ"
+                  className={`absolute inset-0 size-full resize-none rounded-xl border-[#DFD7CB] bg-[#FAF8F5] focus:border-emerald-500 focus:bg-white focus:outline-none ${cheerInputTextClass}`}
+                />
+              </div>
               <button
                 type="submit"
                 className="rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition cursor-pointer shrink-0"
@@ -352,7 +365,7 @@ export function HomeView({
                   >
                     <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs text-[#2D2A26] leading-relaxed">{log.text}</p>
+                      <p className="whitespace-pre-wrap wrap-anywhere text-xs text-[#2D2A26] leading-relaxed">{log.text}</p>
                       <div className="mt-1 flex items-center justify-between text-[11px] text-[#8E867B]">
                         <span>{log.date}</span>
                         <span className="font-semibold text-emerald-700">+{log.xp} pt</span>
