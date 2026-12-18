@@ -1,11 +1,20 @@
+import { growth } from './pets';
 import { type Kind, type Job, type ListKey, dateStr, daysBetween, inPipeline, isResult, kindOf, roundText, shortDate, stageText } from './model';
 
 // ---- これまでの一歩 ----
-export type StepMark = { kind: Kind; key: string };
+/** できごとごとの歩幅。振り分けは小さく、応募・面接・結果ほど大きく進む（結果はどれも同じ。お見送りも大事な一歩） */
+export const STRIDE: Record<Kind, number> = { decide: 1, applied: 2, interview: 3, result: 3 };
+export type StepMark = { kind: Kind; key: string; size: number; on: string };
 export function stepsOf(jobs: Job[]): StepMark[] {
   const all = jobs.flatMap(j => j.history.map((h, i) => ({ kind: kindOf(h.stage), key: `${j.id}:${h.stage}${h.round ?? ''}`, on: h.on, c: j.createdAt, i })));
-  return all.sort((a, b) => a.on.localeCompare(b.on) || a.c - b.c || a.i - b.i).map(({ kind, key }) => ({ kind, key }));
+  return all.sort((a, b) => a.on.localeCompare(b.on) || a.c - b.c || a.i - b.i).map(({ kind, key, on }) => ({ kind, key, on, size: STRIDE[kind] }));
 }
+/** 最後のゴールは、内定が出たとき（内定のまま、またはそこに決めた） */
+export const reachedGoal = (jobs: Job[]) => jobs.some(j => j.stage === 'offer' || j.stage === 'accepted');
+/** 相棒の育ちぐあい。歩数で育ち、ゴールに着いたら大人になる */
+export const petStage = (jobs: Job[]) => (reachedGoal(jobs) ? 2 : growth(distance(stepsOf(jobs))));
+/** 歩いた歩数の合計 */
+export const distance = (marks: StepMark[]) => marks.reduce((n, m) => n + m.size, 0);
 
 // ---- 通過率 ----
 // 書類: 結果が出たものだけを分母にする（返事待ち・途中辞退は入れない）

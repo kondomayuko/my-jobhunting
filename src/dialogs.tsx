@@ -1,8 +1,8 @@
 import { type FormEvent, useState } from 'react';
 import { buildPicks, collectPrompt, type Pick } from './importer';
 import { FIT_LABEL, LIST_HINT, LIST_KEYS, LIST_LABEL, type Job, type Stage, STAGES, STAGE_LABEL, dateStr, inPipeline, isDate, isResult, kindOf, matchList, moveTo, newJob, roundText, safeUrl, shortDate, stageText } from './model';
-import { growth, PETS } from './pets';
-import { stepsOf } from './stats';
+import { PETS } from './pets';
+import { petStage } from './stats';
 import { getState, removeJob, saveJobs, useStore } from './store';
 import { Icon, KindIcon } from './Pixels';
 import { copy, Field, Modal, notify } from './ui';
@@ -14,12 +14,12 @@ export function advance(j: Job, stage: Stage, round = 1, on = dateStr(), extra: 
     passed: ['応募しない、と決めました', '選ばないことも、自分らしい選択です'],
     applied: [`${j.company}に応募しました`, '一歩、前へ進みました'],
     interview: [`${j.company}：${roundText(round)}へ`, '会って話したいと思ってもらえました'],
-    offer: [`${j.company}から内定！`, 'おめでとうございます。ここまで歩いてきた成果です'],
+    offer: [`${j.company}から内定！ゴールです`, 'おめでとうございます。ここまで歩いてきた成果です'],
     accepted: ['ここに決めた！', '自分で選んだ道です。おめでとうございます'],
     rejected: ['記録しました', '結果がどうでも、進んだ分はちゃんと残っています'],
     declined: ['辞退を記録しました', '自分の基準で選べています'],
   };
-  const grown = () => growth(stepsOf(Object.values(getState().data.jobs).filter(x => !x.deleted)).length);
+  const grown = () => petStage(Object.values(getState().data.jobs).filter(x => !x.deleted));
   const before = grown();
   saveJobs([{ ...moveTo(j, stage, round, on), ...extra }]);
   const after = grown(), pet = getState().data.theme.pet;

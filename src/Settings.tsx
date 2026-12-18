@@ -1,16 +1,16 @@
 import { type FormEvent, useRef, useState } from 'react';
 import { DEFAULT_LISTS, dateStr, LIST_HINT, LIST_KEYS, LIST_LABEL, LIST_MAX, type ListKey, sameName, tidyList } from './model';
 import { cloudReady, googleReady } from './remote';
-import { stepsOf } from './stats';
+import { petStage } from './stats';
 import { checkCode, deleteAccount, exportJson, googleLogin, importJson, jobsNamed, logout, renameChoice, saveJobs, saveLists, saveTheme, sendCode, unsynced, useStore } from './store';
 import { type Color, COLORS, FAMILIES, TONES } from './theme';
-import { GROW_AT, growth, PET_IDS, PETS } from './pets';
+import { GROW_AT, PET_IDS, PETS } from './pets';
 import { PetArt } from './Pixels';
 import { Field, Modal, notify } from './ui';
 
 export default function Settings() {
   const { data } = useStore(), theme = data.theme;
-  const stage = growth(stepsOf(Object.values(data.jobs).filter(j => !j.deleted)).length);
+  const stage = petStage(Object.values(data.jobs).filter(j => !j.deleted));
   return (
     <>
       <div className="page-head"><h1>マイ設定</h1><p className="muted">ログインのこと、色と相棒、業界と職種の候補。自分に合う形にしましょう。</p></div>
@@ -39,11 +39,11 @@ export default function Settings() {
           {PETS[theme.pet].stages.map((g, i) => (
             <li key={g.label} aria-current={i === stage ? 'step' : undefined}>
               <PetArt pet={theme.pet} stage={i as 0 | 1 | 2} px={6} />
-              <b>{g.label}</b><span>{i === stage ? 'いまここ' : i < stage ? '育ちました' : `${GROW_AT[i]}歩で`}</span>
+              <b>{g.label}</b><span>{i === stage ? 'いまここ' : i < stage ? '育ちました' : (i === 2 ? `${GROW_AT[i]}歩か、内定で` : `${GROW_AT[i]}歩で`)}</span>
             </li>
           ))}
         </ol>
-        <p className="note">進んだ歩数に合わせて育ちます。途中で相棒を変えても、育ちぐあいは引き継ぎます。</p>
+        <p className="note">進んだ歩数に合わせて育ち、内定が出てゴールに着くと大人になります。途中で相棒を変えても、育ちぐあいは引き継ぎます。</p>
       </section>
       <section><h2>業界と職種の候補</h2><Choices /></section>
       <section><h2>データ</h2><Backup /></section>
