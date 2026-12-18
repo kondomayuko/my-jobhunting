@@ -3,6 +3,7 @@ import { Icon, PetArt } from './Pixels';
 import { AddChoice, ImportDialog, JobDialog, MoveDialog } from './dialogs';
 import type { Job } from './model';
 import Settings from './Settings';
+import { cloudReady } from './remote';
 import { removeSamples, sync, takeGuest, useStore } from './store';
 import { Modal, notify, Toaster } from './ui';
 import Board from './views/Board';
@@ -18,7 +19,7 @@ const viewNow = (): View => {
 };
 
 export type Open = { kind: 'add' } | { kind: 'ai' } | { kind: 'job'; job: Job | null } | { kind: 'move'; job: Job } | null;
-export type Act = { open: (o: Open) => void; go: (v: View) => void };
+export type Act = { open: (o: Open) => void; go: (v: View) => void; login: () => void };
 
 export default function App() {
   const s = useStore();
@@ -35,7 +36,9 @@ export default function App() {
     setView(v);
     scrollTo(0, 0);
   };
-  const act: Act = { open: setOpen, go };
+  /** マイ設定の「ログインと同期」へ */
+  const login = () => { go('color'); setTimeout(() => document.getElementById('account')?.scrollIntoView({ block: 'start' }), 60); };
+  const act: Act = { open: setOpen, go, login };
   const close = () => setOpen(null);
   const inbox = jobs.filter(j => j.stage === 'inbox').length;
 
@@ -51,7 +54,7 @@ export default function App() {
           ))}
         </nav>
         <button type="button" className="btn main add" onClick={() => setOpen({ kind: 'add' })}><Icon name="plus" size={22} /><span>求人を入れる</span></button>
-        <SyncState go={go} />
+        <SyncState login={login} />
       </header>
 
       <main>
@@ -59,6 +62,7 @@ export default function App() {
         {jobs.some(j => j.sample) && (
           <p className="banner">いまはサンプルの求人が入っています。<button type="button" className="text-btn" onClick={() => { removeSamples(); notify('サンプルを片づけました'); }}>片づけて自分の就活をはじめる</button></p>
         )}
+        {view === 'home' && <LoginTip login={login} />}
         {view === 'home' && <Home jobs={jobs} act={act} />}
         {view === 'list' && <List jobs={jobs} act={act} />}
         {view === 'board' && <Board jobs={jobs} act={act} />}
@@ -81,13 +85,33 @@ export default function App() {
   );
 }
 
-function SyncState({ go }: { go: (v: View) => void }) {
+const TIP = 'my-shukatsu:login-tip-closed';
+/** ログインできることを、ホームで一度だけ知らせる。閉じたら出さない */
+function LoginTip({ login }: { login: () => void }) {
   const s = useStore();
-  if (!s.user) return <button type="button" className="sync" onClick={() => go('color')}>この端末だけに保存中</button>;
-  if (s.needsLogin) return <button type="button" className="sync warn" onClick={() => go('color')}>もう一度ログインすると同期します</button>;
+  const [closed, setClosed] = useState(() => { try { return !!localStorage.getItem(TIP); } catch { return false; } });
+  if (!cloudReady || s.user || closed) return null;
+  const close = () => { try { localStorage.setItem(TIP, '1'); } catch { /* 次に開いたときもう一度出るだけ */ } setClosed(true); };
   return (
-    <button type="button" className={s.sync === 'error' ? 'sync warn' : 'sync'} onClick={() => void sync()}>
-      {s.sync === 'syncing' ? '同期しています' : s.sync === 'error' ? '同期できません。押すと再試行' : '同期済み'}
+    <div className="banner tip">
+      <p><b>PCとスマホで、同じ記録を見られます。</b>メールアドレスでログインすると、入れた求人が自動で同期されます。パスワードはいりません。</p>
+      <div className="row"><button type="button" className="btn main" onClick={login}>ログインする</button><button type="button" className="text-btn" onClick={close}>いまはしない</button></div>
+    </div>
+  );
+}
+
+/** いまの保存先。押すとマイ設定の「ログインと同期」へ */
+function SyncState({ login }: { login: () => void }) {
+  const s = useStore();
+  if (!cloudReady) return <p className="sync"><i className="dot" />この端末だけに保存中</p>;
+  // short はスマホの上のバー用
+  const [text, short, tone, act] = !s.user ? ['ログインして同期する', 'ログイン', 'off', login]
+    : s.needsLogin ? ['もう一度ログインしてください', '要ログイン', 'warn', login]
+    : s.sync === 'error' ? ['同期できません。押すと再試行', '再試行', 'warn', () => void sync()]
+    : s.sync === 'syncing' ? ['同期しています', '同期中', 'on', login] : ['同期済み', '同期済み', 'on', login];
+  return (
+    <button type="button" className={`btn sync ${tone}`} onClick={act} aria-label={text} title={s.user && !s.needsLogin ? s.user.email : undefined}>
+      <i className="dot" /><span className="long">{text}</span><span className="short">{short}</span>
     </button>
   );
 }

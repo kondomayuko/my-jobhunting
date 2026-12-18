@@ -13,7 +13,8 @@ export default function Settings() {
   const stage = growth(stepsOf(Object.values(data.jobs).filter(j => !j.deleted)).length);
   return (
     <>
-      <div className="page-head"><h1>マイ設定</h1><p className="muted">好きな色と相棒、自分に合う候補で、自分の場所にしましょう。</p></div>
+      <div className="page-head"><h1>マイ設定</h1><p className="muted">ログインのこと、色と相棒、業界と職種の候補。自分に合う形にしましょう。</p></div>
+      <section id="account"><h2>ログインと同期</h2><Account /></section>
       <section>
         <h2>色の系統</h2>
         <div className="families">
@@ -45,7 +46,6 @@ export default function Settings() {
         <p className="note">進んだ歩数に合わせて育ちます。途中で相棒を変えても、育ちぐあいは引き継ぎます。</p>
       </section>
       <section><h2>業界と職種の候補</h2><Choices /></section>
-      <section><h2>ログインと同期</h2><Account /></section>
       <section><h2>データ</h2><Backup /></section>
       <section className="about">
         <h2>データの扱い</h2>
@@ -141,7 +141,9 @@ function Account() {
     setErr('');
     try { await f(); } catch (e) {
       console.warn(e);
-      setErr((e as { status?: number })?.status === 429 ? '短い時間に何度も送ったため、少し待つ必要があります。時間をあけて試してください。' : msg);
+      const x = e as { status?: number; code?: string };
+      setErr(x?.status === 429 ? '短い時間に何度も送ったため、少し待つ必要があります。1時間ほどあけて試してください。'
+        : x?.code === 'email_address_not_authorized' ? 'いまは準備中のため、登録済みのメールアドレスにだけ送れます。' : msg);
     }
     setBusy(false);
   };
@@ -152,7 +154,8 @@ function Account() {
     const out = ask === 'out';
     return (
       <div className="panel">
-        <p><b>{s.user.email}</b> でログインしています。{s.sync === 'ok' && !unsynced() && '同期済みです。'}</p>
+        <p className="signed"><i className="dot" /><span><b>{s.user.email}</b> でログインしています。{s.sync === 'ok' && !unsynced() ? 'PCとスマホで同じ内容を見られます。' : s.sync === 'error' ? '同期できていません。通信を確かめてください。' : '同期しています。'}</span></p>
+        <p className="note">ほかの端末でも、同じメールアドレスでログインしてください。</p>
         {err && <p className="error" role="alert">{err}</p>}
         <div className="row"><button type="button" className="btn" onClick={() => setAsk('out')}>ログアウト</button><button type="button" className="text-btn danger" onClick={() => setAsk('delete')}>アカウントとデータを消す</button></div>
         {ask && (
@@ -173,7 +176,8 @@ function Account() {
   const check = (e: FormEvent) => { e.preventDefault(); void run(() => checkCode(email.trim(), code.normalize('NFKC').replace(/\D/g, '')), 'コードが違うか、期限が切れています。もう一度送ってください。'); };
   return (
     <div className="panel">
-      <p>ログインすると、PCとスマホで同じ内容を見られます。パスワードはいりません。</p>
+      <p><b>いまは、この端末だけに保存しています。</b>メールアドレスでログインすると、PCとスマホで同じ内容を見られます。パスワードはいりません。</p>
+      <p className="note">ログインする前にこの端末で入れた求人は、ログインしたあとにアカウントへ移すか選べます。</p>
       {!sent ? (
         <form className="login" onSubmit={send}>
           <Field label="メールアドレス"><input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></Field>
@@ -184,8 +188,8 @@ function Account() {
         </form>
       ) : (
         <form className="login" onSubmit={check}>
-          <p>{email} に送りました。メールのコードを入れるか、リンクを開いてください。</p>
-          <Field label="メールのコード"><input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={e => setCode(e.target.value)} /></Field>
+          <p>{email} に送りました。<b>届いたメールのリンクを開くと、ログインできます。</b>見当たらないときは、迷惑メールも見てください。</p>
+          <Field label="メールのコード" hint="メールに数字のコードがあれば、ここに入れてもログインできます"><input inputMode="numeric" autoComplete="one-time-code" value={code} onChange={e => setCode(e.target.value)} /></Field>
           <div className="row">
             <button type="submit" className="btn main" disabled={busy || !code.trim()}>ログイン</button>
             <button type="button" className="text-btn" onClick={() => { setSent(false); setCode(''); setErr(''); }}>送り直す</button>
