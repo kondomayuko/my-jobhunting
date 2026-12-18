@@ -3,7 +3,7 @@ import { type Data, emptyData, parseData, putJobs, putLists, syncOnce } from '..
 import { buildPicks, collectPrompt } from '../src/importer';
 import { DEFAULT_LISTS, type Job, LIST_KEYS, matchList, moveTo, newJob, normalizeJob, normalizeLists } from '../src/model';
 import type { Remote } from '../src/remote';
-import { adviceOf, consultPrompt, stepsOf, groupRows, rateRow, todaySteps } from '../src/stats';
+import { adviceOf, consultPrompt, distance, petStage, reachedGoal, stepsOf, groupRows, rateRow, todaySteps } from '../src/stats';
 import { growth, PET_IDS, PETS } from '../src/pets';
 import { AREA, land, visitors } from '../src/Pixels';
 import { contrast, DEFAULT_THEME, FAMILIES, normalizeTheme, themeVars, TONES } from '../src/theme';
@@ -25,6 +25,18 @@ describe('状況の進め方', () => {
   });
   it('応募しない→応募するに変えても、「決める」の一歩は1つ', () => {
     expect(stepsOf([moveTo(moveTo(job(), 'passed'), 'todo')])).toHaveLength(1);
+  });
+  it('歩幅は、振り分け1・応募2・面接3・結果3。お見送りも内定も同じ', () => {
+    expect(distance(stepsOf([moveTo(job(), 'passed')]))).toBe(1);
+    expect(distance(stepsOf([moveTo(job(), 'applied')]))).toBe(3);
+    expect(distance(stepsOf([moveTo(job(), 'interview', 2)]))).toBe(9);
+    expect(distance(stepsOf([moveTo(moveTo(job(), 'interview', 1), 'rejected')]))).toBe(distance(stepsOf([moveTo(moveTo(job(), 'interview', 1), 'offer')])));
+    // 内定が出たらゴール。歩数が少なくても、相棒は大人になる
+    expect(reachedGoal([moveTo(job(), 'applied')])).toBe(false);
+    expect(petStage([moveTo(job(), 'offer')])).toBe(2);
+    expect(petStage([moveTo(moveTo(job(), 'offer'), 'declined')])).toBe(0);
+    // 30件を振り分けただけでは、ひとつめの場所も歩ききらない
+    expect(distance(stepsOf(Array.from({ length: 30 }, () => moveTo(job(), 'passed'))))).toBeLessThan(AREA);
   });
 });
 
@@ -127,16 +139,17 @@ it('相棒の絵は、マス目の大きさと色がそろっている', () => {
     const h = PETS[p].stages.map(s => s.rows.length);
     expect(h[0] < h[1] && h[1] < h[2], p).toBe(true); // 育つほど大きい
   }
-  expect([0, 5, 6, 23, 24, 500].map(growth)).toEqual([0, 0, 1, 1, 2, 2]);
+  expect([0, 14, 15, 59, 60, 500].map(growth)).toEqual([0, 0, 1, 1, 2, 2]);
 });
 
 it('景色は、どの場所でも歩くほど変わっていく', () => {
-  const walk = (n: number) => Array.from({ length: n }, (_, i) => ({ kind: 'applied' as const, key: String(i) }));
+  const walk = (n: number) => Array.from({ length: n }, (_, i) => ({ kind: 'decide' as const, at: i + 1 }));
   for (let area = 0; area < 6; area++) {
-    const seen = Array.from({ length: AREA + 1 }, (_, n) => JSON.stringify(land(area, walk(n))));
+    const seen = Array.from({ length: AREA + 1 }, (_, n) => JSON.stringify(land(area, walk(n), n)));
     expect(new Set(seen).size).toBe(AREA + 1);
     expect(visitors(area, 0)).toEqual([]);
-    expect(visitors(area, AREA).length).toBeGreaterThan(visitors(area, 4).length);
+    expect(JSON.stringify(land(area, walk(3), 3, true))).not.toBe(seen[3]); // ゴールの門
+    expect(visitors(area, AREA).length).toBeGreaterThan(visitors(area, AREA / 3).length);
   }
 });
 

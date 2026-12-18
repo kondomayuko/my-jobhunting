@@ -1,7 +1,7 @@
 import { useMemo, useSyncExternalStore } from 'react';
 import type { Kind } from './model';
-import { growth, type Pet, PETS } from './pets';
-import type { StepMark } from './stats';
+import { type Pet, PETS } from './pets';
+import { distance, type StepMark } from './stats';
 
 // 角の丸いドットで描く絵。すべて文字のマス目から作る。
 // 絵の中の文字が色を決め、「.」と空白は何も描かない。
@@ -85,7 +85,7 @@ export function PixelNumber({ value, height }: { value: number; height: number }
 }
 
 // ---- 歩いていく景色 ----
-export const AREA = 12; // ひとつの場所は12歩。歩ききると旗に着く
+export const AREA = 36; // ひとつの場所は36歩。歩ききると旗に着く（歩幅は stats.ts の STRIDE）
 const PLACES = ['はじまりの草原', '木かげの森', '海の見える道', '坂の町', '星の丘'];
 /** 何番目の場所の、何歩目か */
 export function whereNow(steps: number) {
@@ -95,6 +95,8 @@ export function whereNow(steps: number) {
 
 const SPRITE = {
   flower: ['.p.', 'pyp', '.p.', '.s.', 'ss.', '.s.', '.s.'],
+  bud: ['p', 's', 's'],
+  gate: ['.ffffffffff.', 'ffyyyyyyyyff', 'ffyfyyyyfyff', 'ffyyyyyyyyff', '.ffffffffff.', '.s........s.', '.s........s.', '.s........s.', '.s........s.', '.s........s.'],
   flag: ['sff...', 'sfffff', 'sfffff', 'sff...', 's.....', 's.....', 's.....', 's.....', 's.....', 's.....'],
   cloud: ['...www....', '.wwwwwww..', 'wwwwwwwwww'],
   sun: ['.yyy.', 'yyyyy', 'yyyyy', 'yyyyy', '.yyy.'],
@@ -109,7 +111,7 @@ const SPRITE = {
   bird: ['p...p', '.p.p.', '..p..'],
   balloon: ['.p.', 'ppp', 'ppp', '.p.', '.s.', '.s.'],
 };
-const W = 90, H = 25, GROUND = 19, GAP = 6, START = 7;
+const W = 90, H = 25, GROUND = 19, GAP = 2, START = 7;
 const xAt = (pos: number) => START + pos * GAP;
 
 const DECO = { n: 'var(--mid)', t: 'var(--wood)', w: 'var(--surface)', '#': 'var(--mid)', y: 'var(--shine)' };
@@ -119,31 +121,31 @@ const rnd = (n: number) => Math.abs(Math.sin(n * 127.1 + 11.7) * 43758.5453) % 1
 
 /**
  * 景色の絵。歩くほどにぎやかになる。
- * 1歩目から太陽がのぼり、花・木・家が増え、9歩で虹（夜は流れ星）、12歩で旗に着くと紙ふぶき。
- * 足もとの小さな花は、次の場所へ行っても増えつづける。
+ * 進みぐあい（旗まで12に分けた目盛り p）で、太陽がのぼり、花・木・家が増え、p=9で虹（夜は流れ星）、旗に着くと紙ふぶき。
+ * 足もとの小さな花は、次の場所へ行っても増えつづける。marks の at は、この場所での何歩目に着いたか。
  */
-export function land(area: number, marks: StepMark[]): Cell[] {
+export function land(area: number, marks: { kind: StepMark['kind']; at: number }[], pos: number, goal = false): Cell[] {
   const g = new Map<number, string>();
   const dot = (x: number, y: number, c: string) => { if (x >= 0 && x < W && y >= 0 && y < H) g.set(y * W + x, c); };
   type Name = keyof typeof SPRITE;
   const put = (name: Name, x: number, y: number, color: Record<string, string> = DECO) => cells(SPRITE[name], color, x, y).forEach(c => dot(...c));
   const stand = (name: Name, x: number, color: Record<string, string> = DECO) => put(name, x, GROUND - SPRITE[name].length, color);
-  const place = area % PLACES.length, sea = place === 2, night = place === 4, pos = marks.length, seed = area * 97;
-  /** pos 歩目までに、並びのうちどこまで見せるか */
-  const some = <T,>(all: T[], from: number, to: number) => all.slice(0, Math.max(0, Math.ceil((all.length * (pos - from + 1)) / (to - from + 1))));
+  const place = area % PLACES.length, sea = place === 2, night = place === 4, seed = area * 97, p = (pos * 12) / AREA;
+  /** 目盛り p までに、並びのうちどこまで見せるか */
+  const some = <T,>(all: T[], from: number, to: number) => all.slice(0, Math.max(0, Math.ceil((all.length * (p - from + 1)) / (to - from + 1))));
 
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) dot(x, y, 'var(--sky)');
 
   // 空。丘より先に描いて、丘のうしろからのぼるように見せる
   if (night) for (const [x, y] of some([[39, 2], [13, 7], [56, 3], [5, 3], [30, 5], [83, 5], [21, 2], [63, 8], [47, 7], [73, 9], [9, 10], [35, 9], [52, 10], [68, 2], [26, 8], [87, 9]], 0, 10)) put('star', x, y);
-  if (pos >= 9) {
+  if (p >= 9) {
     if (night) for (let i = 0; i < 9; i++) dot(26 + i, 8 - Math.floor(i / 2), i > 6 ? 'var(--surface)' : 'var(--shine)');
     else for (let y = 0; y < GROUND; y++) for (let x = 12; x < 50; x++) {
       const r = Math.round(Math.hypot(x - 30, y - GROUND));
       if (r >= 14 && r <= 16) dot(x, y, ['var(--applied)', 'var(--shine)', 'var(--blush)'][r - 14]);
     }
   }
-  if (pos) put(night ? 'moon' : 'sun', Math.round(27 + pos * 4.2), Math.max(1, Math.round(14 - pos * 1.7)));
+  if (pos) put(night ? 'moon' : 'sun', Math.round(27 + p * 4.2), Math.max(1, Math.round(14 - p * 1.7)));
   if (!night) for (const [x, y] of some([[9, 3], [55, 4], [33, 1]], 0, 5)) put('cloud', x + ((area * 5) % 9), y);
 
   for (let x = 0; x < W; x++) {
@@ -154,7 +156,7 @@ export function land(area: number, marks: StepMark[]): Cell[] {
   }
 
   // 丘や波間の小さな花（海ではきらめき）
-  const wild = Math.min(56, pos * 3 + area * 8);
+  const wild = Math.min(56, Math.floor(p * 3) + area * 8);
   for (let i = 0; i < wild; i++) dot(Math.floor(rnd(i + seed) * W), GROUND - 1 - Math.floor(rnd(i + seed + 500) * (sea ? 7 : 4)), sea ? ['var(--surface)', 'var(--shine)'][i % 2] : PARTY[[0, 1, 4][i % 3]]);
 
   const things: [Name, number][] = [
@@ -172,21 +174,25 @@ export function land(area: number, marks: StepMark[]): Cell[] {
     dot(x, GROUND, 'var(--grass)');
     for (let y = GROUND + 1; y < H; y++) dot(x, y, 'var(--soil)');
   }
-  for (let i = 0; i <= AREA; i++) for (let dx = -2; dx <= 1; dx++) for (const y of [21, 22]) dot(xAt(i) + dx, y, i <= pos ? 'var(--base)' : 'var(--surface)');
-  stand('flag', xAt(AREA) + 5, { s: 'var(--wood)', f: 'var(--base)' });
-  // 通ったあとに咲く花。色は、その一歩が何だったか
-  marks.forEach((m, i) => stand('flower', xAt(i) - 2, { p: m.kind === 'decide' ? 'var(--surface)' : m.kind === 'applied' ? 'var(--applied-line)' : `var(--${m.kind})`, y: 'var(--shine)', s: 'var(--stem)' }));
-  if (pos === AREA) for (let i = 0; i < 70; i++) dot(Math.floor(rnd(i + seed + 900) * W), Math.floor(rnd(i + seed + 1300) * 12), PARTY[i % 4]);
+  for (let i = 0; i <= 12; i++) for (let dx = -2; dx <= 1; dx++) for (const y of [21, 22]) dot(xAt(i * 3) + dx, y, i * 3 <= pos ? 'var(--base)' : 'var(--surface)');
+  // 場所の終わりには旗。内定が出たら、ゴールの門
+  if (goal) stand('gate', xAt(AREA) - 4, { s: 'var(--wood)', f: 'var(--base)', y: 'var(--shine)' });
+  else stand('flag', xAt(AREA) + 5, { s: 'var(--wood)', f: 'var(--base)' });
+  // 通ったあとに咲く花。色は、その一歩が何だったか。振り分けは小さなつぼみ
+  const petal = (k: StepMark['kind']) => (k === 'decide' ? 'var(--surface)' : k === 'applied' ? 'var(--applied-line)' : `var(--${k})`);
+  for (const m of marks) if (m.kind === 'decide') stand('bud', xAt(m.at) - 1, { p: petal('decide'), s: 'var(--stem)' });
+  marks.filter(m => m.kind !== 'decide').forEach(m => stand('flower', xAt(m.at) - 2, { p: petal(m.kind), y: 'var(--shine)', s: 'var(--stem)' }));
+  if (pos === AREA || goal) for (let i = 0; i < (goal ? 110 : 70); i++) dot(Math.floor(rnd(i + seed + 900) * W), Math.floor(rnd(i + seed + 1300) * 12), PARTY[i % 4]);
   return [...g].map(([k, c]) => [k % W, Math.floor(k / W), c]);
 }
 
-/** 遊びにくる生きもの。4歩でちょうちょ、7歩で小鳥、旗に着くと風船。相棒の少し先にいる */
+/** 遊びにくる生きもの。目盛り4でちょうちょ、7で小鳥、旗に着くと風船。相棒の少し先にいる */
 export function visitors(area: number, pos: number): { key: string; of: Cell[] }[] {
-  const x = xAt(pos), night = area % PLACES.length === 4, fly = { p: 'var(--blush)', y: 'var(--wood)' }, out: { key: string; of: Cell[] }[] = [];
-  const add = (name: 'butterfly' | 'bird' | 'balloon', dx: number, y: number, color: Record<string, string>) => out.push({ key: name + dx, of: cells(SPRITE[name], color, pos > 9 ? x - Math.abs(dx) - 6 : x + dx, y) });
-  if (pos >= 4) add('butterfly', 10, 11, fly);
-  if (pos >= 8) add('butterfly', 21, 9, { ...fly, p: 'var(--surface)' });
-  if (pos >= 7 && !night) { add('bird', 14, 5, { p: 'var(--wood)' }); if (pos >= 10) add('bird', 22, 3, { p: 'var(--wood)' }); }
+  const p = (pos * 12) / AREA, x = xAt(pos), night = area % PLACES.length === 4, fly = { p: 'var(--blush)', y: 'var(--wood)' }, out: { key: string; of: Cell[] }[] = [];
+  const add = (name: 'butterfly' | 'bird' | 'balloon', dx: number, y: number, color: Record<string, string>) => out.push({ key: name + dx, of: cells(SPRITE[name], color, p > 9 ? x - Math.abs(dx) - 6 : x + dx, y) });
+  if (p >= 4) add('butterfly', 10, 11, fly);
+  if (p >= 8) add('butterfly', 21, 9, { ...fly, p: 'var(--surface)' });
+  if (p >= 7 && !night) { add('bird', 14, 5, { p: 'var(--wood)' }); if (p >= 10) add('bird', 22, 3, { p: 'var(--wood)' }); }
   if (pos === AREA) { add('balloon', 5, 2, { p: 'var(--blush)', s: 'var(--wood)' }); add('balloon', 30, 4, { p: 'var(--base)', s: 'var(--wood)' }); }
   return out;
 }
@@ -194,21 +200,26 @@ export function visitors(area: number, pos: number): { key: string; of: Cell[] }
 const small = typeof matchMedia === 'function' ? matchMedia('(max-width: 760px)') : null;
 const useSmall = () => useSyncExternalStore(f => { small?.addEventListener('change', f); return () => small?.removeEventListener('change', f); }, () => !!small?.matches);
 
-export function Walk({ steps, pet }: { steps: StepMark[]; pet: Pet }) {
-  const { area, pos, name } = whereNow(steps.length);
-  const key = steps.slice(area * AREA).map(s => s.kind).join();
-  const ground = useMemo(() => land(area, steps.slice(area * AREA)), [area, key]);
-  const guests = useMemo(() => visitors(area, pos), [area, pos]);
-  const { rows, color, label } = PETS[pet].stages[growth(steps.length)];
+export function Walk({ steps, pet, stage, goal }: { steps: StepMark[]; pet: Pet; stage: 0 | 1 | 2; goal: boolean }) {
+  const total = distance(steps), { area, pos, name } = whereNow(total);
+  // この場所で咲いた花。着いた歩数が、この場所の中に入るもの
+  let end = 0;
+  const here = steps.map(s => ({ kind: s.kind, at: (end += s.size) - area * AREA })).filter(m => m.at > 0);
+  const key = here.map(m => m.kind + m.at).join();
+  // ゴールでは、門の前まで歩いた姿を見せる
+  const at = goal ? AREA : pos;
+  const ground = useMemo(() => land(area, here, at, goal), [area, key, at, goal]);
+  const guests = useMemo(() => visitors(area, at), [area, at]);
+  const { rows, color, label } = PETS[pet].stages[stage];
   const friend = useMemo(() => cells(rows, color), [rows, color]);
-  const x = xAt(pos) - Math.ceil(rows[0].length / 2);
+  const x = xAt(at) - Math.ceil(rows[0].length / 2) - (goal ? 9 : 0);
   // スマホでは、相棒のまわりだけを大きく見せる
   const view = useSmall() ? 46 : W, left = Math.min(W - view, Math.max(0, x - 16));
   return (
-    <svg className="walk" viewBox={`${left * 10} 0 ${view * 10} ${H * 10}`} role="img" aria-label={`${PETS[pet].name}（${label}）が、${name}を${AREA}歩のうち${pos}歩まで進みました`}>
+    <svg className="walk" viewBox={`${left * 10} 0 ${view * 10} ${H * 10}`} role="img" aria-label={goal ? `${PETS[pet].name}（${label}）が、ゴールの門に着きました` : `${PETS[pet].name}（${label}）が、${name}を${AREA}歩のうち${pos}歩まで進みました`}>
       <Dots of={ground} />
       {guests.map((v, i) => <g key={v.key} className="guest" style={{ animationDelay: `${i * -0.7}s` }}><Dots of={v.of} /></g>)}
-      <g transform={`translate(${x * 10} ${(GROUND - rows.length) * 10})`}><g key={steps.length} className={pos ? 'arrive' : undefined}><Dots of={friend} gap={0.4} /></g></g>
+      <g transform={`translate(${x * 10} ${(GROUND - rows.length) * 10})`}><g key={total} className={pos ? 'arrive' : undefined}><Dots of={friend} gap={0.4} /></g></g>
     </svg>
   );
 }

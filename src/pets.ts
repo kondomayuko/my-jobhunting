@@ -9,7 +9,7 @@ export type Stage = { label: string; rows: string[]; color: Colors };
 type Animal = { name: string; color: Colors; face: string[]; stages: [Stage, Stage, Stage] };
 
 /** この歩数になると次の段階に育つ */
-export const GROW_AT = [0, 6, 24] as const;
+export const GROW_AT = [0, 15, 60] as const;
 export const growth = (steps: number): 0 | 1 | 2 => (steps >= GROW_AT[2] ? 2 : steps >= GROW_AT[1] ? 1 : 0);
 
 const LINE = '#6a5142', BLUSH = '#f2b8a6', SCARF = { B: 'var(--base)', o: 'var(--base)' };
